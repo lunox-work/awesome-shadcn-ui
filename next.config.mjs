@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  serverExternalPackages: ["vibegarden"],
   reactStrictMode: true,
   // Permite abrir o dev server pelo IP local no browser do OpenBot; sem isso o
   // Next bloqueia os recursos de dev e o React não hidrata (previews travam).
@@ -43,4 +44,9 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default process.env.NODE_ENV === "development"
+  ? async (...args) =>
+      (await import("vibegarden/next/config")).withVibegarden(nextConfig)(
+        ...args,
+      )
+  : nextConfig;
